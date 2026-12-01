@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b3122b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Radjo">
+<title>Radjo — راديو مصر</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b3122b'/%3E%3Ccircle cx='32' cy='36' r='14' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M20 14l24 10' stroke='%2321b8ad' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, lively, Cairene street-radio — confident, few words
+   IDEA: an old transistor radio's tuning dial; choosing a station moves the needle
+   PICTURE: big SVG dial with frequency scale + needle + live equalizer when playing
+   COLOUR and TYPE: Egyptian red field, near-black, faience turquoise accent; Lalezar + IBM Plex Sans Arabic
+   LAYOUT: dial on top, tabs + search, station list, sticky player bar at bottom */
+:root{color-scheme:light dark;
+ --red:#b3122b;--red2:#8e0c20;--tq:#21b8ad;
+ --bg:light-dark(#fbf7f4,#121011);--card:light-dark(#ffffff,#1d191a);--ink:light-dark(#1a1214,#f6efed);
+ --mute:light-dark(#6d5f62,#a99c9e);--line:light-dark(#ece2df,#2c2627)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.hero{background:linear-gradient(170deg,var(--red),var(--red2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:900px;margin:0 auto}
+.logo{font:400 40px/1 Lalezar,sans-serif;letter-spacing:.5px;direction:ltr}
+.logo i{color:var(--tq);font-style:normal}
+.tag{font-size:14px;opacity:.85}
+.dial{max-width:900px;margin:14px auto 0;background:#1b1314;border-radius:22px;padding:14px;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.3)}
+.fig{position:relative;height:150px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.now{display:flex;align-items:center;gap:12px;margin-top:10px;color:#f6efed}
+.now b{font:400 26px/1.15 Lalezar,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.now small{color:#b9aeb0;font-size:13px}
+.eq{display:flex;gap:3px;align-items:flex-end;height:26px;width:34px}
+.eq span{flex:1;background:var(--tq);border-radius:2px;height:20%;transition:height .2s}
+.playing .eq span{animation:bar .9s ease-in-out infinite alternate}
+.eq span:nth-child(2){animation-delay:-.3s}.eq span:nth-child(3){animation-delay:-.6s}.eq span:nth-child(4){animation-delay:-.15s}
+@keyframes bar{from{height:15%}to{height:100%}}
+main{max-width:900px;margin:0 auto;padding:18px max(5vw,16px)}
+.search{width:100%;font:inherit;font-size:16px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:8px;margin-top:10px;padding:0;list-style:none}
+.st{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px 8px 8px;min-height:64px}
+.st.on{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 30%,transparent)}
+.pick{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:start;min-height:48px}
+.av{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font:400 22px/1 Lalezar,sans-serif;color:#fff;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover;background:#fff}
+.nm{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:none;font-size:22px;color:var(--mute)}
+.fav[aria-pressed=true]{color:var(--red)}
+.msg{text-align:center;color:var(--mute);padding:36px 12px}
+.msg button{margin-top:12px;min-height:44px;padding:8px 20px;border-radius:12px;border:0;background:var(--red);color:#fff}
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.pp{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
+.pp svg{width:24px;height:24px;fill:currentColor}
+.sk{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}
+.sk svg{width:18px;height:18px;fill:currentColor}
+.info{flex:1;overflow:hidden}
+.info .nm{font-size:15px}
+.vol{width:110px;accent-color:var(--red)}
+.timer{flex:none;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:none;font-size:13px;white-space:nowrap}
+@media(max-width:600px){.vol{display:none}.logo{font-size:34px}.fig{height:120px}}
+@media(prefers-reduced-motion:reduce){.playing .eq span{animation:none;height:70%}#needle{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top"><div class="logo">Rad<i>j</i>o</div><div class="tag">كل إذاعات مصر في مكان واحد</div></div>
+  <div class="dial" id="dialBox">
+    <div class="fig"><svg id="dial" aria-hidden="true"></svg></div>
+    <div class="now"><div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <b id="nowName">اختار محطة</b><small id="nowState"></small></div>
+  </div>
+</header>
+<main>
+  <input class="search" id="q" type="search" placeholder="دوّر على محطة… نجوم، نايل، القرآن الكريم" aria-label="بحث">
+  <div class="tabs" id="tabs" role="toolbar" aria-label="الأقسام"></div>
+  <ul class="list" id="list"><li class="msg">بنحمّل المحطات…</li></ul>
+</main>
+<div class="bar"><div class="in">
+  <button class="pp" id="pp" aria-label="تشغيل"><svg viewBox="0 0 24 24" id="ppIcon"><path d="M7 4v16l13-8z"/></svg></button>
+  <div class="info"><span class="nm" id="barName">Radjo</span><span class="mt" id="barMeta">اختار محطة وابدأ</span></div>
+  <button class="sk" id="prev" aria-label="المحطة السابقة"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12L18 18V6z" transform="scale(-1,1) translate(-24,0)"/></svg></button>
+  <button class="sk" id="next" aria-label="المحطة التالية"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12L18 18V6z"/></svg></button>
+  <button class="timer" id="timer" aria-label="مؤقت النوم">⏾ إيقاف</button>
+  <input class="vol" id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="الصوت">
+</div></div>
+<audio id="au" preload="none"></audio>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('radjo:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('radjo:'+k,JSON.stringify(v))}catch{}}};
+const MIRRORS=['de1','de2','fi1','nl1','at1'].map(m=>`https://${m}.api.radio-browser.info`);
+const TABS=[['all','الكل'],['fav','المفضلة'],['quran','قرآن ودين'],['music','أغاني'],['news','أخبار وكلام'],['sport','رياضة']];
+const TAGS={quran:/quran|koran|islam|relig|قرآن|قران|اسلام/i,music:/music|pop|hits|arab|tarab|shaabi|mahraganat|oldies|طرب|اغاني|أغاني|موسيقى/i,news:/news|talk|info|اخبار|أخبار|حديث/i,sport:/sport|رياض/i};
+const COLORS=['#b3122b','#21b8ad','#e2832a','#3a5bd9','#7b3fb3','#1f8a4c','#c23a7a'];
+let all=[],view=[],tab=store.get('tab','all'),favs=new Set(store.get('favs',[])),cur=null,api=null,hls=null,sleepAt=0,sleepT=null;
+const au=$('#au');au.volume=store.get('vol',1);$('#vol').value=au.volume;
+
+async function getJSON(path){
+  const order=api?[api,...MIRRORS.filter(m=>m!==api)]:MIRRORS.slice().sort(()=>Math.random()-.5);
+  for(const base of order){
+    try{const r=await fetch(base+path,{signal:AbortSignal.timeout(9000)});if(r.ok){api=base;return await r.json()}}catch{}
+  }
+  throw new Error('offline');
+}
+async function load(){
+  $('#list').innerHTML='<li class="msg">بنحمّل المحطات…</li>';
+  try{
+    const data=await getJSON('/json/stations/search?countrycode=EG&hidebroken=true&order=clickcount&reverse=true&limit=300');
+    const seen=new Set(),secure=location.protocol==='https:';
+    all=data.filter(s=>{
+      const url=s.url_resolved||s.url;if(!url)return false;
+      if(secure&&url.startsWith('http:'))return false;
+      const k=s.name.trim().toLowerCase().replace(/\s+/g,' ');if(seen.has(k))return false;seen.add(k);return true;
+    }).map((s,i)=>({id:s.stationuuid,name:s.name.trim(),url:s.url_resolved||s.url,hls:!!s.hls||/\.m3u8/i.test(s.url_resolved||''),
+      logo:/^https:/.test(s.favicon)?s.favicon:'',tags:(s.tags||'').toLowerCase(),meta:[s.codec,s.bitrate?s.bitrate+'kbps':'',s.state].filter(Boolean).join(' · '),c:COLORS[i%COLORS.length]}));
+    store.set('cache',all.slice(0,300));
+  }catch{
+    all=store.get('cache',[]);
+    if(!all.length){$('#list').innerHTML='<li class="msg">مفيش اتصال بالإنترنت أو دليل المحطات مش راد.<br><button id="retry">جرّب تاني</button></li>';$('#retry').onclick=load;return}
+  }
+  render();
+  const last=store.get('last',null);
+  if(last){const s=all.find(x=>x.id===last);if(s)select(s,false)}
+}
+function inTab(s){
+  if(tab==='all')return true;if(tab==='fav')return favs.has(s.id);
+  return TAGS[tab].test(s.tags+' '+s.name);
+}
+function render(){
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
+  const q=$('#q').value.trim().toLowerCase();
+  view=all.filter(s=>inTab(s)&&(!q||s.name.toLowerCase().includes(q)||s.tags.includes(q)));
+  if(!view.length){$('#list').innerHTML=`<li class="msg">${tab==='fav'&&!q?'لسه مفيش محطات في المفضلة — دوس على ♡ جنب أي محطة.':'مفيش نتايج.'}</li>`;drawDial();return}
+  $('#list').innerHTML=view.map(s=>`<li class="st${cur&&cur.id===s.id?' on':''}" data-id="${esc(s.id)}">
+    <button class="pick" aria-label="شغّل ${esc(s.name)}"><span class="av" style="background:${s.c}">${s.logo?`<img src="${esc(s.logo)}" alt="" loading="lazy">`:esc([...s.name][0]||'R')}</span>
+    <span style="overflow:hidden"><span class="nm">${esc(s.name)}</span><span class="mt">${esc(s.meta||'بث مباشر')}</span></span></button>
+    <button class="fav" aria-label="المفضلة" aria-pressed="${favs.has(s.id)}">${favs.has(s.id)?'♥':'♡'}</button></li>`).join('');
+  $('#list').querySelectorAll('img').forEach(im=>im.onerror=()=>{const p=im.parentNode;p.textContent=[...p.closest('.st').querySelector('.nm').textContent][0]||'R'});
+  drawDial();
+}
+function drawDial(){
+  const svg=$('#dial'),W=svg.clientWidth||600,H=svg.clientHeight||150,pad=24;
+  const n=Math.max(view.length,1),idx=cur?view.findIndex(s=>s.id===cur.id):-1;
+  let t='';
+  for(let i=0;i<=40;i++){const x=pad+(W-2*pad)*i/40,big=i%5===0;t+=`<line x1="${x}" x2="${x}" y1="${H*.32}" y2="${H*.32+(big?22:11)}" stroke="#f6efed" stroke-opacity="${big?.8:.35}" stroke-width="${big?2:1}"/>`;
+    if(big&&W>360)t+=`<text x="${x}" y="${H*.24}" fill="#b9aeb0" font-size="12" text-anchor="middle" font-family="IBM Plex Sans Arabic">${(88+i/2).toFixed(0)}</text>`}
+  const nx=idx<0?pad+(W-2*pad)*.5:W-pad-(W-2*pad)*(n===1?.5:idx/(n-1));
+  svg.innerHTML=`<defs><linearGradient id="gl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a2a2c"/><stop offset="1" stop-color="#140d0e"/></linearGradient></defs>
+  <rect x="4" y="4" width="${W-8}" height="${H-8}" rx="14" fill="url(#gl)"/>${t}
+  <line x1="${pad}" x2="${W-pad}" y1="${H*.72}" y2="${H*.72}" stroke="#f6efed" stroke-opacity=".15" stroke-width="6" stroke-linecap="round"/>
+  <g id="needle" style="transform:translateX(${nx}px);transition:transform .6s cubic-bezier(.3,1.4,.5,1)"><line x1="0" x2="0" y1="${H*.14}" y2="${H*.86}" stroke="#ff3b52" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="${H*.72}" r="7" fill="#21b8ad"/></g>
+  <text x="${W/2}" y="${H-14}" fill="#b9aeb0" font-size="12" text-anchor="middle" font-family="IBM Plex Sans Arabic">${view.length} محطة</text>`;
+}
+const dro=new ResizeObserver(drawDial);dro.observe($('#dial'));
+
+function setState(txt,playing){
+  $('#nowState').textContent=txt;$('#barMeta').textContent=txt||(cur?cur.meta:'');
+  $('#dialBox').classList.toggle('playing',!!playing);
+  $('#ppIcon').innerHTML=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';
+  $('#pp').setAttribute('aria-label',playing?'إيقاف مؤقت':'تشغيل');
+  if('mediaSession' in navigator)navigator.mediaSession.playbackState=playing?'playing':'paused';
+}
+function loadHls(){return window.Hls?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function select(s,play=true){
+  cur=s;store.set('last',s.id);
+  $('#nowName').textContent=s.name;$('#barName').textContent=s.name;
+  document.querySelectorAll('.st').forEach(li=>li.classList.toggle('on',li.dataset.id===s.id));
+  drawDial();
+  if(hls){hls.destroy();hls=null}
+  au.removeAttribute('src');
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:'Radjo — راديو مصر',artwork:s.logo?[{src:s.logo,sizes:'256x256'}]:[]});
+  if(!play){setState('',false);return}
+  setState('بيتوصّل…',false);
+  try{
+    if(s.hls&&!au.canPlayType('application/vnd.apple.mpegurl')){await loadHls();if(window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(s.url);hls.attachMedia(au)}else au.src=s.url}
+    else au.src=s.url;
+    await au.play();
+    if(api)fetch(api+'/json/url/'+encodeURIComponent(s.id)).catch(()=>{});
+  }catch(e){if(cur===s)setState('المحطة مش متاحة دلوقتي — جرّب غيرها',false)}
+}
+function toggle(){
+  if(!cur){if(view[0])select(view[0]);return}
+  au.paused?select(cur):au.pause();
+}
+function step(d){if(!view.length)return;let i=cur?view.findIndex(s=>s.id===cur.id):-1;i=(i+d+view.length)%view.length;select(view[i])}
+au.addEventListener('playing',()=>setState('على الهوا',true));
+au.addEventListener('pause',()=>setState('متوقف',false));
+au.addEventListener('waiting',()=>setState('بيحمّل…',true));
+au.addEventListener('error',()=>{if(cur&&au.getAttribute('src'))setState('المحطة مش متاحة دلوقتي — جرّب غيرها',false)});
+
+$('#pp').onclick=toggle;$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1);
+$('#vol').oninput=e=>{au.volume=+e.target.value;store.set('vol',au.volume)};
+$('#q').oninput=render;
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;store.set('tab',tab);render()};
+$('#list').onclick=e=>{
+  const li=e.target.closest('.st');if(!li)return;const s=all.find(x=>x.id===li.dataset.id);if(!s)return;
+  if(e.target.closest('.fav')){favs.has(s.id)?favs.delete(s.id):favs.add(s.id);store.set('favs',[...favs]);render();return}
+  if(cur&&cur.id===s.id&&!au.paused)au.pause();else select(s);
+};
+const SLEEP=[0,15,30,60];
+$('#timer').onclick=()=>{
+  const now=sleepAt?Math.round((sleepAt-Date.now())/60000):0;
+  const nextMin=SLEEP[(SLEEP.findIndex(m=>m>=now)+1)%SLEEP.length]||0;
+  clearTimeout(sleepT);sleepAt=nextMin?Date.now()+nextMin*60000:0;
+  if(nextMin)sleepT=setTimeout(()=>{au.pause();sleepAt=0;$('#timer').textContent='⏾ إيقاف'},nextMin*60000);
+  $('#timer').textContent=nextMin?`⏾ ${nextMin} د`:'⏾ إيقاف';
+};
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
+if('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('play',toggle);navigator.mediaSession.setActionHandler('pause',()=>au.pause());
+  navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));
+}
+load();
+}
+</script>
+</body>
+</html>
